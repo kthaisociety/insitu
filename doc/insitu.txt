@@ -28,29 +28,56 @@ Any other ACP agent works as a harness table: >lua
 ==============================================================================
 KEYMAPS                                                         *insitu-keymaps*
 
-<leader>a               Ask an agent, selection or current line as context.
-<leader>an              New agent.
-<leader>ar              Replace selection or line with response.
-<leader>ai              Implement selection or line as prompt.
-<leader>air             Implement and cut the prompt.
-<leader>ax              Explain in virtual text.
+Operations are keyed by what the agent may touch, not by a verb. Each acts on
+the visual selection, or on the current line when there is none.
+
+<leader>aa              Read: explain in virtual text. Never touches the
+                        buffer.
+<leader>ae              Write here: replace the selection with the answer. The
+                        output is confined to the range.
+<leader>ai              Write anywhere: carry out the selection as an
+                        instruction, editing files.
+<leader>ac              Write anywhere, consuming the prompt: implement, then
+                        cut the selection.
+
+Shift asks for extra instructions on the command line before the operation
+runs. Escape cancels it; an empty answer runs the operation as it would run
+without the modifier:
+
+<leader>aA              Explain, with instructions.
+<leader>aE              Replace, with instructions.
+<leader>aI              Implement, with instructions.
+
+<leader>a?              Pick an operation from a list of every combination,
+                        for the ones without a key of their own.
+
+Tasks:
+
 <leader>ad              Full response of the task under the cursor in a float.
-<leader>ah              The selected agent's prompts and answers in a float.
 <C-c>                   Close the task under the cursor.
 
-These take a [count], typed before the mapping as in `2<leader>as`. Without a
-count they act on the selected agent:
+Agent administration ~                                           *insitu-agents*
 
-[count]<leader>as       Select agent [count].
-[count]<leader>aD       Delete agent [count].
-[count]<leader>ac       Cancel agent [count]'s turn. The task stays.
+Agent administration lives behind `<leader>am`. One rule for the id: a [count]
+is the agent id, no count is the selected agent. A count cannot be 0, so agent
+ids are 1-based.
+
+<leader>amn             New agent.
+[count]<leader>ams      Select agent [count]. Without a count, pick from the
+                        live agents.
+[count]<leader>amd      Delete agent [count].
+[count]<leader>amc      Cancel agent [count]'s turn. The task stays.
+[count]<leader>amh      Agent [count]'s prompts and answers in a float. Again
+                        to focus it.
 
 With `keymaps = false`, map these yourself:
-`require("insitu.ops")`: `ask`, `cancel`, `close`, `explain`, `history`,
-`implement`, `replace`.
+`require("insitu.ops")`: `cancel`, `close`, `explain`, `history`,
+`implement`, `pick`, `replace`. `explain`, `implement` and `replace` take an
+optional table: `instruct` asks for instructions, `cut` removes the prompt.
 `require("insitu.ui.detail")`: `open(task)`, with
 `require("insitu.task").get_from_cursor()`.
-`require("insitu.agent")`: `create_agent()`, `select_agent(n)`, `delete_agent(n)`.
+`require("insitu.agent")`: `create_agent()`, `select_agent(n)`, `delete_agent(n)`,
+`list()`.
 
 ==============================================================================
 COMMANDS                                                       *insitu-commands*

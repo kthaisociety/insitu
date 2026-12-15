@@ -5,9 +5,10 @@ local task = require("insitu.task")
 
 local namespace = vim.api.nvim_create_namespace("insitu.history")
 
----Opens the selected agent's prompts and answers in a float. Again focuses it
-return function()
-	local agent = agents.get_agent(state.get_selected())
+---Opens an agent's prompts and answers in a float. Again focuses it
+---@param id? integer defaults to the selected agent
+return function(id)
+	local agent = agents.get_agent(id or state.get_selected())
 	if not agent then
 		return vim.notify("no agent selected", vim.log.levels.ERROR)
 	end

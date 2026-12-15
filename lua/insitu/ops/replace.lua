@@ -6,11 +6,30 @@ local templates = require("insitu.prompt.templates")
 
 local TYPE = "replace"
 
----Streams agent's answer into selection, replacing it
-return function()
-	local sel = selection.create()
+---Write here: the answer is confined to the range. Streams the agent's answer
+---into the selection, replacing it
+---@param opts? insitu.OpOpts
+return function(opts)
+	opts = opts or {}
+	-- a picker captures the selection before visual mode is gone
+	local sel = opts.selection or selection.create()
 	if not sel then
 		return
+	end
+
+	-- the selection is already marked, so the command line may take over.
+	-- Escape cancels, an empty answer runs the operation unchanged
+	local instructions
+	if opts.instruct then
+		local text, cancelled = prompt.input("replace: ")
+		if cancelled then
+			-- nothing ran, so the mark is of no use. Left behind it would hide
+			-- the task of any selection within it from the cursor
+			selection.release(sel)
+			return
+		end
+		-- nothing typed runs the operation as it would run without the modifier
+		instructions = text
 	end
 
 	local finished = false
@@ -18,6 +37,7 @@ return function()
 	task.schedule(
 		prompt.coalesce({
 			sel.text,
+			instructions and prompt.clause("instructions", instructions) or "",
 			templates.replace,
 			context.location(sel),
 		}),

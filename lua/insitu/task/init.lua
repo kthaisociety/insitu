@@ -468,13 +468,18 @@ function M.history(agent)
 	return histories[agent] or {}
 end
 
----@return insitu.Task? task The task of the outermost selection under the cursor
+---@return insitu.Task? task The task of the outermost selection under the
+---cursor that has one. Marks an operation left behind carry no task, and must
+---not hide the task of a selection within them
 function M.get_from_cursor()
-	local mark_id = mark.at_cursor()[1]
-	if not mark_id then
-		return nil
+	local buffer = vim.api.nvim_get_current_buf()
+	for _, mark_id in ipairs(mark.at_cursor()) do
+		local task = registry.get(buffer, mark_id)
+		if task then
+			return task
+		end
 	end
-	return registry.get(vim.api.nvim_get_current_buf(), mark_id)
+	return nil
 end
 
 return M

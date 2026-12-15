@@ -53,19 +53,35 @@ harness = {
 ```
 
 ## Keymaps
+Operations are keyed by what the agent may touch. Each acts on the visual
+selection, or on the current line when there is none.
+
+| access | Keys | Action |
+|--------|------|--------|
+| read | `<leader>aa` | Explain, again to open a float |
+| write here | `<leader>ae` | Replace the selection with the answer |
+| write anywhere | `<leader>ai` | Carry out the selection, editing files |
+| write anywhere | `<leader>ac` | Implement and cut the prompt |
+
+Shift asks for extra instructions before running: `<leader>aA`, `<leader>aE`,
+`<leader>aI`. Escape cancels; an empty answer runs the operation unchanged.
+`<leader>a?` picks from every combination.
+
 | Keys | Action |
 |------|--------|
-| `<leader>a` | Ask an agent |
-| `<leader>an` | New agent |
-| `{n}<leader>as` | Select agent `n` |
-| `{n}<leader>ac` | Select agent `n` |
-| `{n}<leader>aD` | Delete agent `n` |
-| `<leader>ar` | Replace selection or line |
-| `<leader>ai` | Implement selection or line as prompt |
-| `<leader>air` | Implement and cut the prompt |
-| `<leader>ax` | Explain, again to open a float |
-| `<leader>ah` | Show the selected agent's prompts and answers |
-| `<C-c>` | Cancel agent under cursor |
+| `<leader>ad` | Full response of the task under the cursor |
+| `<C-c>` | Close the task under the cursor |
+
+Agent administration lives behind `<leader>am`. A `{n}` count is the agent id,
+no count acts on the selected agent.
+
+| Keys | Action |
+|------|--------|
+| `<leader>amn` | New agent |
+| `{n}<leader>ams` | Select agent `n`, or pick one |
+| `{n}<leader>amd` | Delete agent `n` |
+| `{n}<leader>amc` | Cancel agent `n`'s running task |
+| `{n}<leader>amh` | Show agent `n`'s prompts and answers |
 
 See `:help insitu`.
 
