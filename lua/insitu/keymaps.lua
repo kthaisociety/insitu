@@ -17,25 +17,25 @@ function M.setup()
 	-- Operations, keyed by what the agent may touch. Each takes the visual
 	-- selection, or the current line when there is none
 
-	vim.keymap.set({ "n", "x" }, "<leader>aa", function()
+	vim.keymap.set({ "n", "x" }, "<leader>ax", function()
 		ops.explain()
 	end, {
 		desc = "insitu read: explain the selection in virtual lines",
 	})
 
-	vim.keymap.set({ "n", "x" }, "<leader>aA", function()
+	vim.keymap.set({ "n", "x" }, "<leader>aX", function()
 		ops.explain({ instruct = true })
 	end, {
 		desc = "insitu read: explain, asking for instructions first",
 	})
 
-	vim.keymap.set({ "n", "x" }, "<leader>ae", function()
+	vim.keymap.set({ "n", "x" }, "<leader>ar", function()
 		ops.replace()
 	end, {
 		desc = "insitu write here: replace the selection with the answer",
 	})
 
-	vim.keymap.set({ "n", "x" }, "<leader>aE", function()
+	vim.keymap.set({ "n", "x" }, "<leader>aR", function()
 		ops.replace({ instruct = true })
 	end, {
 		desc = "insitu write here: replace, asking for instructions first",
@@ -59,10 +59,16 @@ function M.setup()
 		desc = "insitu write anywhere: implement and cut the prompt",
 	})
 
+	vim.keymap.set({ "n", "x" }, "<leader>aC", function()
+		ops.implement({ cut = true, instruct = true })
+	end, {
+		desc = "insitu write anywhere: implement and cut, asking for instructions first",
+	})
+
 	vim.keymap.set({ "n", "x" }, "<leader>a?", function()
 		ops.pick()
 	end, {
-		desc = "insitu: pick an operation, every combination",
+		desc = "insitu: list every operation, to discover them, and run one",
 	})
 
 	-- Tasks

@@ -6,8 +6,11 @@ local selection = require("insitu.selection")
 -- the modifier, appended to the name of the operation it runs
 local PROMPT = " + prompt"
 
----Every combination of operation and modifier, including the ones that have a
----key of their own. Ordered by what the agent may touch
+---Every combination of operation and modifier. Ordered by what the agent may
+---touch
+-- TODO: show each entry's key, so the list teaches the mappings. The keys can
+-- be found by matching a mapping's callback against the function it runs,
+-- which means one canonical function per entry for keymaps to map
 local entries = {
 	{
 		name = "explain",
@@ -68,7 +71,7 @@ local function format_entry(entry)
 	return ("%-" .. width .. "s  %s"):format(entry.name, entry.desc)
 end
 
----Picks an operation from a list. For the combinations without a key
+---Lists the operations, to discover them, and runs the one picked
 return function()
 	-- vim.ui.select runs its callback once visual mode is gone, so the range
 	-- has to be captured here

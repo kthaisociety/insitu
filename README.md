@@ -56,16 +56,17 @@ harness = {
 Operations are keyed by what the agent may touch. Each acts on the visual
 selection, or on the current line when there is none.
 
-| access | Keys | Action |
-|--------|------|--------|
-| read | `<leader>aa` | Explain, again to open a float |
-| write here | `<leader>ae` | Replace the selection with the answer |
-| write anywhere | `<leader>ai` | Carry out the selection, editing files |
-| write anywhere | `<leader>ac` | Implement and cut the prompt |
+Shift asks for extra instructions before running. Escape cancels; an empty
+answer runs the operation as it would run without the modifier.
 
-Shift asks for extra instructions before running: `<leader>aA`, `<leader>aE`,
-`<leader>aI`. Escape cancels; an empty answer runs the operation unchanged.
-`<leader>a?` picks from every combination.
+| access | Keys | Shift | Action |
+|--------|------|-------|--------|
+| read | `<leader>ax` | `<leader>aX` | Explain, again to open a float |
+| write here | `<leader>ar` | `<leader>aR` | Replace the selection with the answer |
+| write anywhere | `<leader>ai` | `<leader>aI` | Carry out the selection, editing files |
+| write anywhere | `<leader>ac` | `<leader>aC` | Implement and cut the prompt |
+
+`<leader>a?` lists every operation, to discover what there is.
 
 | Keys | Action |
 |------|--------|

@@ -31,9 +31,9 @@ KEYMAPS                                                         *insitu-keymaps*
 Operations are keyed by what the agent may touch, not by a verb. Each acts on
 the visual selection, or on the current line when there is none.
 
-<leader>aa              Read: explain in virtual text. Never touches the
+<leader>ax              Read: explain in virtual text. Never touches the
                         buffer.
-<leader>ae              Write here: replace the selection with the answer. The
+<leader>ar              Write here: replace the selection with the answer. The
                         output is confined to the range.
 <leader>ai              Write anywhere: carry out the selection as an
                         instruction, editing files.
@@ -44,12 +44,13 @@ Shift asks for extra instructions on the command line before the operation
 runs. Escape cancels it; an empty answer runs the operation as it would run
 without the modifier:
 
-<leader>aA              Explain, with instructions.
-<leader>aE              Replace, with instructions.
+<leader>aX              Explain, with instructions.
+<leader>aR              Replace, with instructions.
 <leader>aI              Implement, with instructions.
+<leader>aC              Implement and cut, with instructions.
 
-<leader>a?              Pick an operation from a list of every combination,
-                        for the ones without a key of their own.
+<leader>a?              List every operation, to discover what there is, and
+                        run the one picked.
 
 Tasks:
 
