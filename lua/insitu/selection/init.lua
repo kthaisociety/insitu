@@ -4,6 +4,7 @@ local watch = require("insitu.selection.watch")
 local M = {}
 
 M.is_empty = mark.is_empty
+M.is_deleted = mark.is_deleted
 M.watch = watch.watch
 
 ---@class insitu.Selection
@@ -11,6 +12,7 @@ M.watch = watch.watch
 ---@field mark_id integer Pass to nvim_buf_get_extmark_by_id to get mark
 ---@field mode "v" | "V" Visual mode captured at request time
 ---@field text string Text captured by the selection
+---@field rows? boolean Picked in VISUAL LINE, so it shows as whole rows
 ---@field writing? boolean True while write changes the buffer
 ---@field seq? integer Undo state after the last write
 
@@ -66,6 +68,7 @@ function M.create()
 		mark_id = mark.set(buffer, s[2] - 1, start_col, e[2] - 1, end_col),
 		mode = mode,
 		text = table.concat(vim.fn.getregion(s, e, { type = mode }), "\n"),
+		rows = mode == "V",
 	}
 	-- lua mappings keep visual mode, where u lowercases instead of undoing
 	vim.cmd("normal! \27")

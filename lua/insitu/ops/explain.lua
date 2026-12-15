@@ -18,12 +18,12 @@ return function()
 		prompt.coalesce({
 			sel.text,
 			templates.explain,
-			context.location(),
+			context.location(sel),
 		}),
 		"read",
 		{
 			on_text = function(t)
-				if selection.is_empty(sel) then
+				if selection.is_deleted(sel) then
 					return
 				end
 				t.state.body = vim.split(t.response, "\r?\n")

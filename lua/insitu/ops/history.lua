@@ -23,10 +23,15 @@ return function()
 			lines[#lines + 1] = line
 			prompt_rows[#prompt_rows + 1] = #lines - 1
 		end
-		lines[#lines + 1] = ""
-		local first = #lines
-		vim.list_extend(lines, vim.split(vim.trim(t.response), "\n"))
-		answer_ranges[#answer_ranges + 1] = { first, 0, #lines, 0 }
+		-- the float drops trailing blank lines, so a task that answered
+		-- nothing, i.e. implement, must leave no range past the end
+		local response = vim.trim(t.response)
+		if response ~= "" then
+			lines[#lines + 1] = ""
+			local first = #lines
+			vim.list_extend(lines, vim.split(response, "\n"))
+			answer_ranges[#answer_ranges + 1] = { first, 0, #lines, 0 }
+		end
 		lines[#lines + 1] = ""
 	end
 
@@ -43,8 +48,13 @@ return function()
 			line_hl_group = "Insitu_history_prompt",
 		})
 	end
-	-- prompts show as typed, markdown would conceal their brackets
-	vim.treesitter.get_parser(buf):set_included_regions({ answer_ranges })
+	-- prompts show as typed, markdown would conceal their brackets. With no
+	-- answers there is no region, which would mean the whole buffer
+	if #answer_ranges > 0 then
+		vim.treesitter.get_parser(buf):set_included_regions({ answer_ranges })
+	else
+		vim.treesitter.stop(buf)
+	end
 
 	vim.api.nvim_win_call(win, function()
 		-- show the end, and the last prompt at the top only if it is cut off

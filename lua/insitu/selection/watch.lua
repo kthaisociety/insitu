@@ -12,16 +12,35 @@ function M.is_undone(selection)
 end
 
 ---Keeps the selection on its own text while the user edits the buffer,
----and calls on_delete once when that text is deleted or its write undone
+---and calls on_delete once when that text is deleted or its write undone.
+---A selection that never had text goes with its line instead
 ---@param selection insitu.Selection
 ---@param on_delete fun()
 function M.watch(selection, on_delete)
 	local fired = false
+	---@return integer? row of a selection that never had text
+	local function empty_row()
+		if selection.text ~= "" or selection.seq then
+			return nil
+		end
+		local current = mark.get(selection)
+		return current and current[1]
+	end
+	-- the marks have moved by the time on_lines runs, so keep the row the
+	-- change started from
+	local start_row = empty_row()
 	vim.api.nvim_buf_attach(selection.buffer, false, {
-		on_lines = function()
+		on_lines = function(_, _, _, first, last_old, last_new)
 			if fired or not mark.get(selection) then
 				return true -- detach
 			end
+			-- the change took lines away, the selection's among them
+			local line_gone = start_row ~= nil
+				and not selection.seq
+				and start_row >= first
+				and start_row < last_old
+				and last_new < last_old
+			start_row = empty_row()
 			if selection.writing then
 				return
 			end
@@ -30,7 +49,11 @@ function M.watch(selection, on_delete)
 				if fired then
 					return
 				end
-				if mark.is_empty(selection) or M.is_undone(selection) then
+				if
+					line_gone
+					or mark.is_deleted(selection)
+					or M.is_undone(selection)
+				then
 					fired = true
 					return on_delete()
 				end
