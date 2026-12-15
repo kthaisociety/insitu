@@ -63,6 +63,14 @@ function M.setup()
 		link = "CursorLine",
 	})
 
+	-- the labels name the user's rows from within the tint, so they bring no
+	-- background of their own: the row's own carries through
+	vim.api.nvim_set_hl(0, "Insitu_history_label", {
+		default = true,
+		fg = get("DiagnosticInfo").fg,
+		bold = true,
+	})
+
 	-- the selection is a backdrop to text the user still reads, so it stays
 	-- faint: the theme's visual background, faded into the normal background
 	local visual = get("Visual").bg

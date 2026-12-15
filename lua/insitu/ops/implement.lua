@@ -69,6 +69,11 @@ return function(opts)
 				t.close()
 			end,
 		},
-		{ selection = sel, type = TYPE, prompt = sel.text }
+		{
+			selection = sel,
+			type = TYPE,
+			prompt = sel.text,
+			instructions = instructions,
+		}
 	)
 end

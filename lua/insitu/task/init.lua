@@ -17,6 +17,10 @@ local M = {}
 ---@field _queue_node insitu.queue.Node<insitu.Task>? Set while the task waits for a busy agent
 ---@field _start fun() Prompts the agent, idempotent. Called when the agent frees up
 ---@field prompt string What the user asked
+---@field instructions string? What the user typed on top of the prompt,
+---which the history shows apart from it
+---@field filetype string? Filetype of the buffer the task ran in, so the
+---history can show the selection as the file shows it
 ---@field location string File relative to the cwd and cursor line, i.e. lua/insitu/init.lua:12
 ---@field response string The answer so far, without narration before tool calls
 ---@field type string? Caller defined type to determine if this task belongs to caller
@@ -34,6 +38,7 @@ local M = {}
 ---or the write to it undone. Needs a selection
 ---@field type? string caller defined type
 ---@field prompt? string what the user asked, defaults to text
+---@field instructions? string what the user typed on top of the prompt
 
 ---@class insitu.task.Error
 ---@field message string
@@ -240,6 +245,10 @@ function M.schedule(text, access, handlers, opts)
 			selection = selection,
 			state = { op = opts.type, body = {} },
 			prompt = opts.prompt or text,
+			instructions = opts.instructions,
+			filetype = selection and vim.api.nvim_buf_is_valid(
+				selection.buffer
+			) and vim.bo[selection.buffer].filetype or nil,
 			location = ("%s:%d"):format(vim.fn.expand("%:."), vim.fn.line(".")),
 			response = "",
 			type = opts.type,

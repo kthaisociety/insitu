@@ -18,7 +18,7 @@ function M.open(lines, focus_id, wrap)
 
 	-- no syntax, the markdown syntax path drops blank lines and shifts rows
 	local buf, win = vim.lsp.util.open_floating_preview(lines, nil, {
-		max_width = 80,
+		max_width = M.MAX_WIDTH,
 		max_height = math.floor(vim.o.lines * 0.6),
 		focusable = true,
 		focus_id = focus_id, -- press the mapping again to jump inside

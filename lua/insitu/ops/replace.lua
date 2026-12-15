@@ -84,6 +84,7 @@ return function(opts)
 			watch = true,
 			type = TYPE,
 			prompt = sel.text,
+			instructions = instructions,
 		}
 	)
 end
