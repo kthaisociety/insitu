@@ -6,57 +6,70 @@ local ops = require("insitu.ops")
 
 local M = {}
 
+---The agent id an admin mapping acts on: a count is the id, no count is the
+---selected agent. A count cannot be 0, so ids stay 1-based
+---@return integer?
+local function target_agent()
+	return vim.v.count > 0 and vim.v.count or state.get_selected()
+end
+
 function M.setup()
-	vim.keymap.set({ "n", "x" }, "<leader>a", ops.ask, {
-		desc = "(A)sk: Prompt an agent, using the cursor location as context",
-	})
+	-- Operations, keyed by what the agent may touch. Each takes the visual
+	-- selection, or the current line when there is none
 
-	vim.keymap.set({ "n", "x" }, "<C-c>", ops.close, {
-		desc = "Close the task under the cursor",
-	})
-
-	vim.keymap.set({ "n" }, "<leader>ac", function()
-		local id = vim.v.count > 0 and vim.v.count or state.get_selected()
-		if id then
-			ops.cancel(id)
-		end
+	vim.keymap.set({ "n", "x" }, "<leader>aa", function()
+		ops.explain()
 	end, {
-		desc = "(A)gent (C)ancel: Cancel the agent's currently active task by agent id. Weaker than `close` because it does not close a ",
+		desc = "insitu read: explain the selection in virtual lines",
 	})
 
-	vim.keymap.set({ "n", "x" }, "<leader>an", function()
-		agent.create_agent()
-	end, { desc = "(A)gent (N)ew: Create an agent" })
+	vim.keymap.set({ "n", "x" }, "<leader>aA", function()
+		ops.explain({ instruct = true })
+	end, {
+		desc = "insitu read: explain, asking for instructions first",
+	})
 
-	vim.keymap.set({ "n", "x" }, "<leader>ar", ops.replace, {
-		desc = "(A)gent (R)eplace: Replace selection or current line with AI response",
+	vim.keymap.set({ "n", "x" }, "<leader>ae", function()
+		ops.replace()
+	end, {
+		desc = "insitu write here: replace the selection with the answer",
+	})
+
+	vim.keymap.set({ "n", "x" }, "<leader>aE", function()
+		ops.replace({ instruct = true })
+	end, {
+		desc = "insitu write here: replace, asking for instructions first",
 	})
 
 	vim.keymap.set({ "n", "x" }, "<leader>ai", function()
 		ops.implement()
 	end, {
-		desc = "(A)gent (I)mplement: Use selection or current line as AI prompt",
+		desc = "insitu write anywhere: carry out the selection, editing files",
 	})
 
-	vim.keymap.set({ "n", "x" }, "<leader>air", function()
-		ops.implement(true)
+	vim.keymap.set({ "n", "x" }, "<leader>aI", function()
+		ops.implement({ instruct = true })
 	end, {
-		desc = "(A)gent (I)mplement (R)eplace: Use selection or current line as AI prompt and cut the prompt",
+		desc = "insitu write anywhere: implement, asking for instructions first",
 	})
 
-	vim.keymap.set({ "n" }, "<leader>as", function()
-		local id = vim.v.count > 0 and vim.v.count or state.get_selected()
-		if id then
-			agent.select_agent(id)
-		end
-	end, { desc = "(A)gent (S)elect: select an agent by index" })
+	vim.keymap.set({ "n", "x" }, "<leader>ac", function()
+		ops.implement({ cut = true })
+	end, {
+		desc = "insitu write anywhere: implement and cut the prompt",
+	})
 
-	vim.keymap.set({ "n" }, "<leader>aD", function()
-		local id = vim.v.count > 0 and vim.v.count or state.get_selected()
-		if id then
-			agent.delete_agent(id)
-		end
-	end, { desc = "(A)gent (D)elete: delete an agent by index" })
+	vim.keymap.set({ "n", "x" }, "<leader>a?", function()
+		ops.pick()
+	end, {
+		desc = "insitu: pick an operation, every combination",
+	})
+
+	-- Tasks
+
+	vim.keymap.set({ "n", "x" }, "<C-c>", ops.close, {
+		desc = "Close the task under the cursor",
+	})
 
 	vim.keymap.set({ "n" }, "<leader>ad", function()
 		local t = task.get_from_cursor()
@@ -65,16 +78,64 @@ function M.setup()
 			detail.open(t)
 		end
 	end, {
-		desc = "(A)gent (D)etails: full response of the task under the cursor. Again to focus it",
+		desc = "insitu (d)etails: full response of the task under the cursor. Again to focus it",
 	})
 
-	vim.keymap.set({ "n", "x" }, "<leader>ax", ops.explain, {
-		desc = "(A)gent E(x)plain: Agent explains selection or current line in virtual text",
+	-- Agent administration. A count is the agent id, no count is the selected
+	-- agent
+
+	vim.keymap.set({ "n" }, "<leader>amn", function()
+		agent.create_agent()
+	end, { desc = "insitu agent (n)ew: create an agent" })
+
+	vim.keymap.set({ "n" }, "<leader>ams", function()
+		if vim.v.count > 0 then
+			return agent.select_agent(vim.v.count)
+		end
+		-- without a count there is nothing to select but what is already
+		-- selected, so offer the live agents instead
+		local ids = agent.list()
+		if #ids == 0 then
+			return vim.notify("insitu: no agents", vim.log.levels.INFO)
+		end
+		local selected = state.get_selected()
+		local states = state.get_all()
+		vim.ui.select(ids, {
+			prompt = "insitu: select agent",
+			format_item = function(id)
+				return ("%s%d  %s"):format(
+					id == selected and "* " or "  ",
+					id,
+					states[id] or "unknown"
+				)
+			end,
+		}, function(id)
+			if id then
+				agent.select_agent(id)
+			end
+		end)
+	end, { desc = "insitu agent (s)elect: select agent [count], or pick one" })
+
+	vim.keymap.set({ "n" }, "<leader>amd", function()
+		local id = target_agent()
+		if id then
+			agent.delete_agent(id)
+		end
+	end, { desc = "insitu agent (d)elete: delete agent [count]" })
+
+	vim.keymap.set({ "n" }, "<leader>amc", function()
+		local id = target_agent()
+		if id then
+			ops.cancel(id)
+		end
+	end, {
+		desc = "insitu agent (c)ancel: cancel agent [count]'s running task. Weaker than close: the task stays",
 	})
 
-	vim.keymap.set({ "n" }, "<leader>ah", ops.history, {
-		-- TODO: Should be able to show other agent's history with vim.v.count
-		desc = "(A)gent (H)istory: Show the selected agent's prompts and answers in a floating window. Again to focus it.",
+	vim.keymap.set({ "n" }, "<leader>amh", function()
+		ops.history(target_agent())
+	end, {
+		desc = "insitu agent (h)istory: agent [count]'s prompts and answers in a float. Again to focus it",
 	})
 end
 

@@ -84,6 +84,17 @@ function M.get_agent(id)
 	return agents[id]
 end
 
+---Every live agent, by ascending id
+---@return integer[]
+function M.list()
+	local ids = {}
+	for id in pairs(agents) do
+		ids[#ids + 1] = id
+	end
+	table.sort(ids)
+	return ids
+end
+
 ---@param id integer
 function M.select_agent(id)
 	if not agents[id] then
