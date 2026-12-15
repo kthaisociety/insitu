@@ -28,7 +28,7 @@ Any other ACP agent works as a harness table: >lua
 ==============================================================================
 KEYMAPS                                                         *insitu-keymaps*
 
-<leader>a               Ask an agent, cursor location as context.
+<leader>a               Ask an agent, selection or current line as context.
 <leader>an              New agent.
 <leader>ar              Replace selection or line with response.
 <leader>ai              Implement selection or line as prompt.

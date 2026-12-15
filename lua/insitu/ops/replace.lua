@@ -19,12 +19,12 @@ return function()
 		prompt.coalesce({
 			sel.text,
 			templates.replace,
-			context.location(),
+			context.location(sel),
 		}),
 		"read",
 		{
 			on_text = function(_, text, first)
-				if selection.is_empty(sel) then
+				if selection.is_deleted(sel) then
 					return
 				end
 				if first then

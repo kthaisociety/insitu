@@ -11,6 +11,8 @@ local SEPARATOR = " · "
 local MORE_HINT = " (<leader>ad for more)"
 
 local SELECTION_HL = "Insitu_selection"
+-- how many highlighted cells show an empty selection
+local EMPTY_WIDTH = 3
 local STATUS_HL = "Insitu_status"
 local BODY_HL = "Insitu_body"
 
@@ -209,17 +211,34 @@ function M.highlight(selection, state_supplier)
 			return
 		end
 		drawn = frame
-		id = vim.api.nvim_buf_set_extmark(buffer, namespace, pos[1], pos[2], {
+		local virt_text = { { wrap and (wrap .. " ") or "", STATUS_HL } }
+		---@type vim.api.keyset.set_extmark
+		local opts = {
 			id = id,
 			end_row = pos[3].end_row,
 			end_col = pos[3].end_col,
-			hl_group = SELECTION_HL,
 			priority = 100,
 			right_gravity = false,
 			end_right_gravity = false,
-			virt_text = { { wrap and (wrap .. " ") or "", STATUS_HL } },
+			virt_text = virt_text,
 			virt_text_pos = "inline",
-		})
+		}
+		if selection.rows then
+			opts.line_hl_group = SELECTION_HL
+		else
+			opts.hl_group = SELECTION_HL
+			if pos[1] == pos[3].end_row and pos[2] == pos[3].end_col then
+				-- nothing to highlight, i.e. an empty line, so cells stand in
+				virt_text[2] = { (" "):rep(EMPTY_WIDTH), SELECTION_HL }
+			end
+		end
+		id = vim.api.nvim_buf_set_extmark(
+			buffer,
+			namespace,
+			pos[1],
+			pos[2],
+			opts
+		)
 		if wrap then
 			tail_id = vim.api.nvim_buf_set_extmark(
 				buffer,

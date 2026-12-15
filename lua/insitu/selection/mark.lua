@@ -81,6 +81,14 @@ function M.is_empty(selection)
 		and mark[2] == mark[3].end_col
 end
 
+---@param selection insitu.Selection
+---@return boolean deleted True when the selection's text is deleted. One that
+---never had text, i.e. an empty line, has none to lose
+function M.is_deleted(selection)
+	return (selection.text ~= "" or selection.seq ~= nil)
+		and M.is_empty(selection)
+end
+
 ---Extmark ids of the selections covering the cursor, outermost first
 ---@return integer[] mark_ids
 function M.at_cursor()

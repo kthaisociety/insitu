@@ -5,13 +5,17 @@ local task = require("insitu.task")
 
 local TYPE = "ask"
 
----Asks for a prompt on the command line, with the cursor location as context
+---Asks for a prompt on the command line, with the selection, or the current
+---line, as context
 return function()
-	if selection.in_float() then
+	-- also leaves visual mode, so the prompt does not inherit the range
+	local sel = selection.create()
+	if not sel then
 		return
 	end
-	-- leave visual mode so the prompt does not inherit the range
-	vim.cmd("normal! \27")
+	local location = context.location(sel, true)
+	-- the context is all the prompt takes from it
+	selection.release(sel)
 	local text = vim.fn.input(": ")
 	-- input leaves the typed text on the command line
 	vim.cmd("echo '' | redraw")
@@ -19,7 +23,7 @@ return function()
 		return
 	end
 
-	task.schedule(prompt.coalesce({ context.location(), text }), "write", {
+	task.schedule(prompt.coalesce({ location, text }), "write", {
 		done = function(t, _, err)
 			if err then
 				vim.notify(

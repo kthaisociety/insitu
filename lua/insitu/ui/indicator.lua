@@ -101,20 +101,31 @@ local function animate()
 	end
 end
 
-local function show(id, col)
+---The last row of text in the editor, above the statusline. The labels
+---belong to the session, so no window, i.e. a file tree, carries them off
+---@return integer row 0-based
+local function bottom_row()
+	local bottom = 0
+	for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+		if vim.api.nvim_win_get_config(win).relative == "" then
+			bottom = math.max(
+				bottom,
+				vim.api.nvim_win_get_position(win)[1]
+					+ vim.api.nvim_win_get_height(win)
+			)
+		end
+	end
+	return math.max(bottom - 1, 0)
+end
+
+local function show(id, row, col)
 	hide(id)
 	local buf = vim.api.nvim_create_buf(false, true)
 	paint(buf, id)
 	local label_width = vim.fn.strdisplaywidth(style.label(id))
 
-	local win = vim.api.nvim_get_current_win()
-	local height = vim.api.nvim_win_get_height(win)
-
-	local row = height - 1
-
 	local float_win = vim.api.nvim_open_win(buf, false, {
-		relative = "win",
-		win = win,
+		relative = "editor",
 		row = row,
 		col = col,
 		width = label_width,
@@ -132,9 +143,6 @@ local function show(id, col)
 end
 
 local function redraw()
-	local win = vim.api.nvim_get_current_win()
-	local win_width = vim.api.nvim_win_get_width(win)
-
 	local ids = sorted_ids()
 
 	for id in pairs(floats) do
@@ -150,13 +158,14 @@ local function redraw()
 
 	-- terminals that extend the last column's color into their padding would
 	-- widen the rightmost label
-	local col = win_width - total - 1
+	local col = vim.o.columns - total - 1
 	if col < 0 then
 		col = 0
 	end
 
+	local row = bottom_row()
 	for _, id in ipairs(ids) do
-		show(id, col)
+		show(id, row, col)
 		col = col + vim.fn.strdisplaywidth(style.label(id))
 	end
 end

@@ -14,7 +14,7 @@ return function(cut)
 		return
 	end
 	task.schedule(
-		prompt.coalesce({ sel.text, templates.implement, context.location() }),
+		prompt.coalesce({ sel.text, templates.implement, context.location(sel) }),
 		"write",
 		{
 			on_start = function()

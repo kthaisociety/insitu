@@ -15,8 +15,9 @@ function M.setup()
 	state.subscribe(indicator.render)
 	state.subscribe_select(indicator.redraw)
 
-	-- float positions are fixed offsets, so recompute them for the new size
-	vim.api.nvim_create_autocmd({ "VimResized", "WinResized" }, {
+	-- float positions are fixed offsets, so recompute them for the new size.
+	-- Floats belong to a tabpage, so a new tab draws its own
+	vim.api.nvim_create_autocmd({ "VimResized", "WinResized", "TabEnter" }, {
 		callback = indicator.redraw,
 	})
 end
