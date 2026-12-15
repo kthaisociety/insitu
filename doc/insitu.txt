@@ -12,10 +12,17 @@ SETUP                                                             *insitu-setup*
       animations = true,
       indicator_order = "created",   -- or "id"
       show_task_status = true,       -- agent, operation and activity
+      show_detail_instructions = true, -- the instructions that asked for
+                                     -- the answer, above it in the float
       task_body_lines = 1,           -- lines of the answer shown, 1 to 4
       hints = false,                 -- usage hints in explanations
       keymaps = true,                -- see |insitu-keymaps|
       commands = true,               -- see |insitu-commands|
+      popup_border = nil,            -- a border as |nvim_open_win()|
+                                     -- takes it, i.e. "rounded". Unset,
+                                     -- popups follow 'winborder'. With a
+                                     -- border from either, they carry a
+                                     -- title and the agent as a footer
     })
 <
 

@@ -4,11 +4,9 @@ local state = require("insitu.agent.state")
 local syntax = require("insitu.ui.syntax")
 local task = require("insitu.task")
 local text = require("insitu.ui.text")
+local turn = require("insitu.ui.turn")
 
 local namespace = vim.api.nvim_create_namespace("insitu.history")
-
--- names the instructions, where the selection is named by its location
-local INSTRUCTION = "Instruction: "
 
 ---What the user sent, in the order the agent received it: the instructions
 ---first, then the selection they apply to. Prose is reflowed to fit, code is
@@ -20,7 +18,7 @@ local function parts(t)
 	local out = {}
 	if t.instructions and vim.trim(t.instructions) ~= "" then
 		out[#out + 1] = {
-			label = INSTRUCTION,
+			label = turn.INSTRUCTION,
 			body = vim.trim(t.instructions),
 			code = false,
 		}
@@ -37,7 +35,8 @@ end
 ---Opens an agent's prompts and answers in a float. Again focuses it
 ---@param id? integer defaults to the selected agent
 return function(id)
-	local agent = agents.get_agent(id or state.get_selected())
+	local agent_id = id or state.get_selected()
+	local agent = agents.get_agent(agent_id)
 	if not agent then
 		return vim.notify("no agent selected", vim.log.levels.ERROR)
 	end
@@ -68,7 +67,7 @@ return function(id)
 				-- the label takes the width of the row it opens
 				body = text.wrap_lines(
 					{ part.body },
-					float.MAX_WIDTH - vim.api.nvim_strwidth(part.label)
+					float.MAX_WIDTH - turn.label_width(part.label)
 				)
 			end
 			for _, line in ipairs(body) do
@@ -92,18 +91,16 @@ return function(id)
 	end
 
 	-- the lines are wrapped here, not by the window, so j and k walk the text
-	local buf, win = float.open(lines, "history", false)
+	local buf, win = float.open(lines, "history", false, {
+		title = "History",
+		footer = ("agent %d"):format(agent_id),
+	})
 	-- focusing an open float returns its buffer, already decorated and scrolled
-	if
-		not buf
-		or next(vim.api.nvim_buf_get_extmarks(buf, namespace, 0, -1, {}))
-	then
+	if not buf or turn.decorated(buf, namespace) then
 		return
 	end
 	for _, row in ipairs(prompt_rows) do
-		vim.api.nvim_buf_set_extmark(buf, namespace, row, 0, {
-			line_hl_group = "Insitu_history_prompt",
-		})
+		turn.tint(buf, namespace, row)
 	end
 	-- the selection reads as it does in the file it came from
 	for _, block in ipairs(code) do
@@ -111,12 +108,7 @@ return function(id)
 	end
 	-- the labels are virtual, so the text stays the user's own to yank
 	for row, label in pairs(labels) do
-		vim.api.nvim_buf_set_extmark(buf, namespace, row, 0, {
-			virt_text = { { label, "Insitu_history_label" } },
-			virt_text_pos = "inline",
-			-- over the selection's own highlights, which start at the column
-			priority = 200,
-		})
+		turn.label(buf, namespace, row, label)
 	end
 	-- prompts show as typed, markdown would conceal their brackets. With no
 	-- answers there is no region, which would mean the whole buffer

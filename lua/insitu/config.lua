@@ -7,10 +7,12 @@ M.defaults = {
 	animations = true,
 	indicator_order = "created",
 	show_task_status = true,
+	show_detail_instructions = false,
 	task_body_lines = 1,
 	hints = true,
 	keymaps = true,
 	commands = true,
+	popup_border = nil,
 }
 
 -- config in use

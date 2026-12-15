@@ -36,10 +36,12 @@ Defaults:
   animations = true,
   indicator_order = "created", -- or "id"
   show_task_status = true,
+  show_detail_instructions = true, -- false shows the answer alone
   task_body_lines = 1, -- lines of the answer shown inline, 1 to 4
   hints = true,
   keymaps = true, -- false to map require("insitu.ops") yourself
   commands = true, -- false to skip the :Insitu commands
+  -- popup_border = "rounded", -- unset, popups follow 'winborder'
 }
 ```
 
@@ -83,6 +85,11 @@ no count acts on the selected agent.
 | `{n}<leader>amd` | Delete agent `n` |
 | `{n}<leader>amc` | Cancel agent `n`'s running task |
 | `{n}<leader>amh` | Show agent `n`'s prompts and answers |
+
+Any border `nvim_open_win()` takes works, a name or a table of the eight
+characters. Once the popups have a border, from here or from `'winborder'`,
+they carry a title saying what they show, and the agent they concern as a
+footer.
 
 See `:help insitu`.
 
