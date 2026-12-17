@@ -1,6 +1,6 @@
 # insitu
 
-<img width="400" height="225" alt="test" src="https://github.com/kthaisociety/insitu/assets/demo.gif" />
+<img width="400" height="225" alt="test" src="assets/demo.gif" />
 
 Neovim plugin to accelerate coding while in complete control.
 
