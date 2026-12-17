@@ -1,4 +1,7 @@
 # insitu
+
+<img width="400" height="225" alt="test" src="https://github.com/kthaisociety/insitu/assets/demo.gif" />
+
 Neovim plugin to accelerate coding while in complete control.
 
 The point is to accelerate coding using agents while remaining in complete control. This is achieved by not abstracting the coding process with a chat interface. Use keybinds to launch agents to write directly where you are looking, while retaining context of the entire codebase.
