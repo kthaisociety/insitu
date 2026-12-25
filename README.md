@@ -39,6 +39,11 @@ Defaults:
   animations = true,
   indicator_order = "created", -- or "id"
   show_task_status = true,
+  persistence = { -- how long each op's task is drawn
+    explain = "always", -- until closed with <C-c>
+    replace = "running", -- only while the turn runs
+    implement = "none", -- not at all
+  },
   show_detail_instructions = true, -- false shows the answer alone
   task_body_lines = 1, -- lines of the answer shown inline, 1 to 4
   hints = true,
@@ -48,6 +53,27 @@ Defaults:
 }
 ```
 
+### Task persistence
+`persistence` says how long an operation's task is drawn, and when it closes:
+
+| value | |
+|-------|-|
+| `"none"` | never drawn |
+| `"running"` | drawn while the turn runs, closed once it is over |
+| `"always"` | drawn until closed with `<C-c>`, or until its text goes |
+
+A turn that is cancelled or fails keeps whatever the agent had answered before
+it stopped, and its status line says which of the two happened. Under
+`"always"`, `implement` consumes a cut prompt when the task closes rather than
+when the turn ends.
+
+### Popup borders
+`popup_border` takes any border `nvim_open_win()` takes: a name such as
+`"rounded"`, or a table of the eight characters. Unset, the popups follow
+`'winborder'`. Once they have a border, from either, they carry a title saying
+what the popup shows, and the agent it concerns as a footer.
+
+### Harness
 Any other ACP agent works as a `harness` table:
 
 ```lua
@@ -88,11 +114,6 @@ no count acts on the selected agent.
 | `{n}<leader>amd` | Delete agent `n` |
 | `{n}<leader>amc` | Cancel agent `n`'s running task |
 | `{n}<leader>amh` | Show agent `n`'s prompts and answers |
-
-Any border `nvim_open_win()` takes works, a name or a table of the eight
-characters. Once the popups have a border, from here or from `'winborder'`,
-they carry a title saying what they show, and the agent they concern as a
-footer.
 
 See `:help insitu`.
 

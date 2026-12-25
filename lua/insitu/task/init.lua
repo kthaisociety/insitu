@@ -1,4 +1,5 @@
 local agents = require("insitu.agent")
+local config = require("insitu.config")
 local decoration = require("insitu.ui.decoration")
 local mark = require("insitu.selection.mark")
 local queue = require("insitu.queue")
@@ -28,12 +29,17 @@ local M = {}
 ---@field cancel_agent fun() Cancels this task's agent. Safe to call more than once.
 ---@field close fun() Tears down selection and decoration. Safe to call twice
 
+---@alias insitu.Persistence
+---| "none" never drawn
+---| "running" drawn while the turn runs, closed once it is over
+---| "always" drawn until the user closes it, for a turn that answered
+
 ---@class insitu.task.Opts
 ---@field selection? insitu.Selection the turn can be cancelled from here, and the
 ---task takes it over: the mark is released by close, or right away when the
 ---task cannot be scheduled
----@field decoration? boolean draw the selection's decoration for as long as the
----task lives. Needs a selection
+---@field persistence? insitu.Persistence what the operation asks for when the
+---config says nothing for its type. Needs a selection to draw on
 ---@field watch? boolean close the task once the selection's text is deleted,
 ---or the write to it undone. Needs a selection
 ---@field type? string caller defined type
@@ -84,7 +90,7 @@ end
 
 ---Moves the task to a status and notifies the subscribers
 ---@param task insitu.Task
----@param status "queued"|"running"|"done"|"cancelled"|"closed"
+---@param status "queued"|"running"|"done"|"failed"|"cancelled"|"closed"
 local function set_status(task, status)
 	local old = task.state.status
 	-- closed is the last word: the task is torn down, and a turn that answers
@@ -256,6 +262,12 @@ function M.schedule(text, access, handlers, opts)
 				return vim.split(t.response, "\n")
 			end,
 		}
+	-- the user's setting for this kind of operation, or what the operation
+	-- itself asks for
+	local persistence = (config.get().persistence or {})[opts.type]
+		or opts.persistence
+		or "running"
+
 	local agent
 	-- a finished or rejected turn must not cancel the agent's next turn
 	local finished = false
@@ -371,7 +383,7 @@ function M.schedule(text, access, handlers, opts)
 
 	registry.add(task)
 
-	if selection and opts.decoration then
+	if selection and persistence ~= "none" then
 		-- a queued task shows its place in the queue, so draw from here
 		release_decoration = decoration.highlight(selection, function()
 			return task.state
@@ -404,6 +416,9 @@ function M.schedule(text, access, handlers, opts)
 			vim.tbl_extend("force", handlers, {
 				on_text = function(chunk, first)
 					task.response = (first and "" or task.response) .. chunk
+					-- the body is the short form of the detail, so it is
+					-- derived from it and never set anywhere else
+					task.state.body = task.detail(task)
 					-- the answer is running again, no tool or thought with it
 					if first then
 						set_activity(nil)
@@ -436,8 +451,13 @@ function M.schedule(text, access, handlers, opts)
 					end
 					set_status(
 						task,
-						stop_reason == "cancelled" and "cancelled" or "done"
+						err and "failed"
+							or stop_reason == "cancelled" and "cancelled"
+							or "done"
 					)
+					-- a turn that stopped early keeps the answer it got as
+					-- far as, cancelled or failed
+					task.state.body = task.detail(task)
 					-- a handler that throws must not strand the queue, every
 					-- finished turn hands the agent on
 					local ok, handler_err = xpcall(
@@ -447,6 +467,11 @@ function M.schedule(text, access, handlers, opts)
 						stop_reason,
 						err
 					)
+					-- the task stays only when it is asked to. However the
+					-- turn ended, its status line says so
+					if persistence ~= "always" then
+						task.close()
+					end
 					-- the agent is free now (e.g explain task still open but agent done)
 					local next_task = task_queue_pop(task._agent_id)
 					if next_task then

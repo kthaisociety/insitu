@@ -51,14 +51,9 @@ return function(opts)
 					end)
 				end
 			end,
-			done = function(t, stop_reason, err)
+			done = function(_, _, err)
 				-- the agent writes to disk, not to buffers
 				vim.cmd.checktime()
-				-- a stopped turn never carried the prompt out
-				local stopped = err or stop_reason == "cancelled"
-				if cut and not stopped and not selection.is_empty(sel) then
-					selection.cut(sel)
-				end
 				if err then
 					vim.notify(
 						err.message,
@@ -66,11 +61,27 @@ return function(opts)
 							or vim.log.levels.ERROR
 					)
 				end
-				t.close()
+			end,
+			-- the prompt is consumed when the task is done with it, which is
+			-- when it closes: a task that stays keeps its prompt until then
+			on_close = function(t)
+				-- a stopped turn never carried the prompt out, and text the
+				-- user deleted themselves is not theirs to cut again
+				if
+					cut
+					and t.state.status == "done"
+					and not selection.is_deleted(sel)
+				then
+					selection.cut(sel)
+				end
 			end,
 		},
 		{
 			selection = sel,
+			-- the agent edits files, the answer is a report on what it did
+			persistence = "none",
+			-- a prompt the user deletes takes its task with it
+			watch = true,
 			type = TYPE,
 			prompt = sel.text,
 			instructions = instructions,
