@@ -96,8 +96,8 @@ ids are 1-based.
                         live agents.
 [count]<leader>amd      Delete agent [count].
 [count]<leader>amc      Cancel agent [count]'s turn. The task stays.
-[count]<leader>amh      Agent [count]'s prompts and answers in a float. Again
-                        to focus it.
+[count]<leader>amh      Agent [count]'s prompts and answers in a float, with
+                        the cursor in it.
 
 With `keymaps = false`, map these yourself:
 `require("insitu.ops")`: `cancel`, `close`, `explain`, `history`,

@@ -6,7 +6,7 @@ Respond with exactly what replaces the selection in the file, and nothing else.]
 
 M.implement = [[
 operation: implement
-Carry out the selection by editing the files directly. Respond with nothing, your answer is not inserted anywhere.]]
+Carry out the selection by editing the files directly. Your answer is not inserted anywhere, so end with one line saying what you changed.]]
 
 M.explain = [[
 operation: explain

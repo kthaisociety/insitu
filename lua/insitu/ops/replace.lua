@@ -107,7 +107,7 @@ return function(opts)
 			-- into the buffer, where the user is already reading it
 			detail = function(t)
 				-- a half written replacement is not worth measuring
-				if t.state.status ~= "done" then
+				if t.outcome ~= "done" then
 					return {}
 				end
 				local summary = summarize(sel.text, t.response)
@@ -117,7 +117,7 @@ return function(opts)
 			on_close = function(t)
 				-- a turn that never ended leaves the selection as it was
 				if
-					t.state.status == "running"
+					t.outcome == nil
 					and sel.seq
 					and not selection.is_empty(sel)
 				then

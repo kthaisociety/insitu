@@ -141,7 +141,7 @@ function M.setup()
 	vim.keymap.set({ "n" }, "<leader>amh", function()
 		ops.history(target_agent())
 	end, {
-		desc = "insitu agent (h)istory: agent [count]'s prompts and answers in a float. Again to focus it",
+		desc = "insitu agent (h)istory: agent [count]'s prompts and answers in a float, with the cursor in it",
 	})
 end
 

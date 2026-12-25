@@ -69,7 +69,7 @@ return function(opts)
 				-- user deleted themselves is not theirs to cut again
 				if
 					cut
-					and t.state.status == "done"
+					and t.outcome == "done"
 					and not selection.is_deleted(sel)
 				then
 					selection.cut(sel)

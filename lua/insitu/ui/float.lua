@@ -5,9 +5,17 @@ local M = {}
 -- the widest a float gets, so a caller can lay its lines out to fit
 M.MAX_WIDTH = 80
 
+-- narrower than this a float is more frame than content
+M.MIN_WIDTH = 30
+
 ---@class insitu.float.Opts
 ---@field title? string what the popup shows, in its border
 ---@field footer? string what it concerns, in its border
+---@field min_width? integer the window is sized from its lines, which do not
+---account for virtual text: a caller that adds any says how wide it needs
+---@field focus? boolean enter the window, rather than only opening it. The
+---close autocommands watch the buffer the popup came from, so moving about
+---inside it is safe, where moving outside it still dismisses it
 
 ---True when the popup has a border, whether the config asked for it or the
 ---'winborder' option did. A title and footer need one to sit in: without it
@@ -61,6 +69,16 @@ function M.open(lines, focus_id, wrap, opts)
 	vim.bo[buf].filetype = "markdown"
 	vim.treesitter.start(buf)
 	vim.wo[win].conceallevel = 2
+	-- the lines are all the window was measured from, so anything virtual the
+	-- caller draws over them has to be accounted for here
+	local want =
+		math.min(math.max(opts.min_width or 0, M.MIN_WIDTH), M.MAX_WIDTH)
+	if vim.api.nvim_win_get_width(win) < want then
+		vim.api.nvim_win_set_width(win, want)
+	end
+	if opts.focus then
+		vim.api.nvim_set_current_win(win)
+	end
 	return buf, win
 end
 

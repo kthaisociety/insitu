@@ -16,7 +16,7 @@ M.defaults = {
 	persistence = {
 		explain = "always",
 		replace = "running",
-		implement = "none",
+		implement = "always",
 	},
 }
 

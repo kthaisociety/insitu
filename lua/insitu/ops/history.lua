@@ -8,6 +8,9 @@ local turn = require("insitu.ui.turn")
 
 local namespace = vim.api.nvim_create_namespace("insitu.history")
 
+-- between a row's text and a note aligned to the right of it
+local LABEL_GAP = 2
+
 ---What the user sent, in the order the agent received it: the instructions
 ---first, then the selection they apply to. Prose is reflowed to fit, code is
 ---not: the selection shows the lines as they are in the file, however long,
@@ -32,7 +35,7 @@ local function parts(t)
 	return out
 end
 
----Opens an agent's prompts and answers in a float. Again focuses it
+---Opens an agent's prompts and answers in a float, with the cursor in it
 ---@param id? integer defaults to the selected agent
 return function(id)
 	local agent_id = id or state.get_selected()
@@ -45,18 +48,21 @@ return function(id)
 
 	local lines = {}
 	local labels = {} -- row, 0-based -> the label that opens it
+	local notes = {} -- row, 0-based -> what to say about it, aligned right
 	local code = {} -- the selections, to highlight once the buffer is there
 	local prompt_rows = {}
 	local answer_ranges = {}
 	local latest -- first row of the last prompt, 1-based
 	for _, t in ipairs(history) do
 		latest = #lines + 1
+		local selection_row
 		for _, part in ipairs(parts(t)) do
 			-- the label opens the part, inline, so the row it names starts
 			-- after it. The rows under it start at the window's edge
 			labels[#lines] = part.label
 			local body
 			if part.code then
+				selection_row = #lines
 				body = vim.split(part.body, "\r?\n")
 				code[#code + 1] = {
 					row = #lines,
@@ -78,9 +84,19 @@ return function(id)
 		-- the float drops trailing blank lines, so a task that answered
 		-- nothing, i.e. implement, must leave no range past the end
 		local response = vim.trim(t.response)
+		local stopped = t.outcome ~= nil and t.outcome ~= "done"
+		-- with no answer to qualify, the note goes on the turn itself: a
+		-- prompt the agent never answered looks like one that needed no answer
+		if stopped and response == "" and selection_row then
+			notes[selection_row] = t.outcome
+		end
 		if response ~= "" then
 			lines[#lines + 1] = ""
 			local first = #lines
+			-- an answer that stopped early must not pass for a whole one
+			if stopped then
+				labels[first] = ("(%s) "):format(t.outcome)
+			end
 			vim.list_extend(
 				lines,
 				text.wrap_lines(vim.split(response, "\n"), float.MAX_WIDTH)
@@ -90,10 +106,27 @@ return function(id)
 		lines[#lines + 1] = ""
 	end
 
+	-- the window is measured from the lines alone, so the labels and notes
+	-- drawn over them have to be added back
+	local min_width = 0
+	for row, line in ipairs(lines) do
+		local label = labels[row - 1]
+		local note = notes[row - 1]
+		min_width = math.max(
+			min_width,
+			vim.api.nvim_strwidth(line)
+				+ (label and vim.api.nvim_strwidth(label) or 0)
+				+ (note and vim.api.nvim_strwidth(note) + LABEL_GAP or 0)
+		)
+	end
+
 	-- the lines are wrapped here, not by the window, so j and k walk the text
 	local buf, win = float.open(lines, "history", false, {
 		title = "History",
 		footer = ("agent %d"):format(agent_id),
+		min_width = min_width,
+		-- the history is read, so the cursor belongs in it
+		focus = true,
 	})
 	-- focusing an open float returns its buffer, already decorated and scrolled
 	if not buf or turn.decorated(buf, namespace) then
@@ -109,6 +142,14 @@ return function(id)
 	-- the labels are virtual, so the text stays the user's own to yank
 	for row, label in pairs(labels) do
 		turn.label(buf, namespace, row, label)
+	end
+	for row, note in pairs(notes) do
+		local label = labels[row]
+		local taken = vim.api.nvim_strwidth(lines[row + 1])
+			+ (label and vim.api.nvim_strwidth(label) or 0)
+			+ vim.api.nvim_strwidth(note)
+			+ LABEL_GAP
+		turn.note(buf, namespace, row, note, taken <= float.MAX_WIDTH)
 	end
 	-- prompts show as typed, markdown would conceal their brackets. With no
 	-- answers there is no region, which would mean the whole buffer

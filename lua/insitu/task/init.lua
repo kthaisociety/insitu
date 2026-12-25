@@ -18,6 +18,8 @@ local M = {}
 ---@field _queue_node insitu.queue.Node<insitu.Task>? Set while the task waits for a busy agent
 ---@field _start fun() Prompts the agent, idempotent. Called when the agent frees up
 ---@field prompt string What the user asked
+---@field outcome ("done"|"cancelled"|"failed")? How the turn ended. The status
+---loses this when the task closes, and the history still needs it
 ---@field instructions string? What the user typed on top of the prompt,
 ---which the history shows apart from it
 ---@field filetype string? Filetype of the buffer the task ran in, so the
@@ -449,14 +451,12 @@ function M.schedule(text, access, handlers, opts)
 					if running_tasks[task._agent_id] == task then
 						running_tasks[task._agent_id] = nil
 					end
-					set_status(
-						task,
-						err and "failed"
-							or stop_reason == "cancelled" and "cancelled"
-							or "done"
-					)
-					-- a turn that stopped early keeps the answer it got as
-					-- far as, cancelled or failed
+					task.outcome = err and "failed"
+						or stop_reason == "cancelled" and "cancelled"
+						or "done"
+					set_status(task, task.outcome)
+					-- a turn that stopped early keeps whatever it answered
+					-- before it stopped
 					task.state.body = task.detail(task)
 					-- a handler that throws must not strand the queue, every
 					-- finished turn hands the agent on
