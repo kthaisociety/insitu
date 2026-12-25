@@ -41,27 +41,21 @@ return function(opts)
 		}),
 		"read",
 		{
-			on_text = function(t)
-				if selection.is_deleted(sel) then
-					return
-				end
-				t.state.body = vim.split(t.response, "\r?\n")
-			end,
-			done = function(t, _, err)
-				-- remove explanation if task fails
+			done = function(_, _, err)
+				-- the task itself stays, saying it failed on its status line
 				if err then
 					vim.notify(
 						err.message,
 						err.refused and vim.log.levels.INFO
 							or vim.log.levels.ERROR
 					)
-					t.close()
 				end
 			end,
 		},
 		{
 			selection = sel,
-			decoration = true,
+			-- the explanation is the answer, so it stays to be read
+			persistence = "always",
 			-- remove the explanation when the underlying text goes
 			watch = true,
 			type = TYPE,

@@ -12,6 +12,11 @@ SETUP                                                             *insitu-setup*
       animations = true,
       indicator_order = "created",   -- or "id"
       show_task_status = true,       -- agent, operation and activity
+      persistence = {                -- |insitu-persistence|
+        explain = "always",
+        replace = "running",
+        implement = "none",
+      },
       show_detail_instructions = true, -- the instructions that asked for
                                      -- the answer, above it in the float
       task_body_lines = 1,           -- lines of the answer shown, 1 to 4
@@ -32,6 +37,22 @@ Any other ACP agent works as a harness table: >lua
       modes = { read = "plan", write = "default" }, -- the agent's mode ids
     }
 <
+
+Persistence ~                                               *insitu-persistence*
+
+`persistence` says how long an operation's task is drawn, and when it closes.
+Each operation's type takes one of:
+
+"none"                  Never drawn. The task closes with its turn.
+"running"               Drawn while the turn runs, closed once it is over.
+"always"                Drawn until it is closed with <C-c>, or until the text
+                        it sits on goes.
+
+A turn that is cancelled or fails keeps whatever the agent had answered before
+it stopped, and its status line says which of the two happened. Under "always",
+`implement` consumes a cut prompt when the task closes rather than when the
+turn ends.
+
 ==============================================================================
 KEYMAPS                                                         *insitu-keymaps*
 
@@ -81,7 +102,10 @@ ids are 1-based.
 With `keymaps = false`, map these yourself:
 `require("insitu.ops")`: `cancel`, `close`, `explain`, `history`,
 `implement`, `pick`, `replace`. `explain`, `implement` and `replace` take an
-optional table: `instruct` asks for instructions, `cut` removes the prompt.
+optional table: `instruct` asks for instructions on the command line, `cut`
+removes the prompt, and `selection` gives them one that is already captured,
+for a caller that leaves visual mode before it runs them, as `pick` does.
+`history` takes an agent id, and defaults to the selected agent.
 `require("insitu.ui.detail")`: `open(task)`, with
 `require("insitu.task").get_from_cursor()`.
 `require("insitu.agent")`: `create_agent()`, `select_agent(n)`, `delete_agent(n)`,

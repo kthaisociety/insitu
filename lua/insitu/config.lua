@@ -13,6 +13,11 @@ M.defaults = {
 	keymaps = true,
 	commands = true,
 	popup_border = nil,
+	persistence = {
+		explain = "always",
+		replace = "running",
+		implement = "none",
+	},
 }
 
 -- config in use

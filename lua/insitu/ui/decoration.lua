@@ -23,7 +23,8 @@ local M = {}
 ---@class insitu.decoration.State
 ---@field agent integer? the agent the task runs on
 ---@field op string? the operation the task carries out, i.e. explain
----@field status ("queued"|"running"|"done"|"cancelled")? where the task stands
+---@field status ("queued"|"running"|"done"|"failed"|"cancelled"|"closed")?
+---where the task stands
 ---@field queue_pos integer? place in the agent's queue, while queued
 ---@field activity string? what the agent is doing right now, i.e. a tool call
 ---@field body string[]? lines the operation owns, i.e. a preview of the answer
@@ -31,9 +32,13 @@ local M = {}
 ---Where the task stands, when that is not plain to see: a running task has
 ---its spinner, and a task that has stopped spinning is done
 ---@param state insitu.decoration.State
----@return string? status nil unless the task waits in the queue, or was cancelled
+---@return string? status nil unless the task waits in the queue, or stopped
+---without an answer
 local function status_text(state)
 	-- a turn that stopped without an answer looks just like one that finished
+	if state.status == "failed" then
+		return "failed"
+	end
 	if state.status == "cancelled" then
 		return "cancelled"
 	end
